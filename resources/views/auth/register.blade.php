@@ -23,7 +23,9 @@
             <x-text-input id="password" class="block mt-1 w-full"
                             type="password"
                             name="password"
+                            placeholder="Mínimo 8 caracteres"
                             required autocomplete="new-password" />
+            <p class="mt-1 text-xs text-gray-500">Debe contener al menos 8 caracteres.</p>
 
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
