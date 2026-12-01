@@ -14,8 +14,13 @@ class ActividadController extends Controller
     public function index(Request $request, Grupo $grupo, Tema $tema): View
     {
         $this->ownedTema($request, $grupo, $tema);
+        $tema->load([
+            'actividades' => fn ($query) => $query->withCount([
+                'ponderaciones' => fn ($query) => $query->whereNotNull('puntos_obtenidos'),
+            ]),
+        ]);
 
-        return view('actividades.index', ['grupo' => $grupo, 'tema' => $tema->load('actividades')]);
+        return view('actividades.index', compact('grupo', 'tema'));
     }
 
     public function create(Request $request, Grupo $grupo, Tema $tema): View

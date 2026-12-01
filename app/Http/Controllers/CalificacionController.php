@@ -17,24 +17,27 @@ class CalificacionController extends Controller
     {
         $this->ownedActividad($request, $grupo, $tema, $actividad);
         $alumnos = $grupo->alumnos()->orderBy('nombre_completo')->get();
-        $calificaciones = $actividad->ponderaciones()->pluck('puntos_obtenidos', 'alumno_id');
+        $calificacionesExistentes = $actividad->ponderaciones()->pluck('puntos_obtenidos', 'alumno_id')->all();
 
-        return view('calificaciones.index', compact('grupo', 'tema', 'actividad', 'alumnos', 'calificaciones'));
+        return view('calificaciones.index', compact('grupo', 'tema', 'actividad', 'alumnos', 'calificacionesExistentes'));
     }
 
     public function store(Request $request, Grupo $grupo, Tema $tema, Actividad $actividad): RedirectResponse
     {
         $this->ownedActividad($request, $grupo, $tema, $actividad);
-        $validator = Validator::make($request->all(), ['calificaciones' => ['array'], 'calificaciones.*' => ['nullable', 'numeric', 'min:0']]);
-        $validator->after(function ($validator) use ($request, $actividad) {
-            $inscritos = $actividad->tema->grupo->alumnos()->pluck('numero_control')->all();
-            foreach ($request->input('calificaciones', []) as $alumnoId => $points) {
-                if (! in_array($alumnoId, $inscritos, true)) {
+        $validator = Validator::make($request->all(), [
+            'calificaciones' => ['array'],
+            'calificaciones.*' => ['nullable', 'numeric', 'min:0', 'max:'.$actividad->valor_maximo],
+        ]);
+        $validator->after(function ($validator) use ($request, $grupo) {
+            $inscritos = $grupo->alumnos()
+                ->pluck('alumnos.numero_control')
+                ->map(fn ($numeroControl) => (string) $numeroControl)
+                ->all();
+
+            foreach ((array) $request->input('calificaciones', []) as $alumnoId => $points) {
+                if (! in_array((string) $alumnoId, $inscritos, true)) {
                     $validator->errors()->add("calificaciones.{$alumnoId}", 'El alumno no pertenece a este grupo.');
-                    continue;
-                }
-                if ($points !== null && $points !== '' && (float) $points > (float) $actividad->valor_maximo) {
-                    $validator->errors()->add("calificaciones.{$alumnoId}", "La calificación no puede superar {$actividad->valor_maximo}.");
                 }
             }
         });
@@ -42,13 +45,12 @@ class CalificacionController extends Controller
 
         foreach ($validated['calificaciones'] ?? [] as $alumnoId => $points) {
             Ponderacion::updateOrCreate(
-                ['actividad_id' => $actividad->id, 'alumno_id' => $alumnoId],
+                ['actividad_id' => $actividad->id, 'alumno_id' => (string) $alumnoId],
                 ['puntos_obtenidos' => $points === '' ? null : $points],
             );
         }
 
-        return redirect()->route('grupos.temas.actividades.index', ['grupo' => $grupo->id, 'tema' => $tema->id])
-            ->with('success', 'Guardado correctamente.');
+        return back()->with('success', 'Guardado');
     }
 
     private function ownedActividad(Request $request, Grupo $grupo, Tema $tema, Actividad $actividad): void

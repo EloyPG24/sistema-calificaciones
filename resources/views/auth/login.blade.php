@@ -49,5 +49,12 @@
                 {{ __('Iniciar sesión') }}
             </x-primary-button>
         </div>
+
+        <div class="border-t mt-6 pt-4 text-center">
+            <p class="text-sm text-gray-600">
+                ¿Aún no tienes cuenta de docente?
+                <a class="font-semibold text-blue-900 underline hover:text-blue-800" href="{{ route('register') }}">Regístrate aquí</a>
+            </p>
+        </div>
     </form>
 </x-guest-layout>
