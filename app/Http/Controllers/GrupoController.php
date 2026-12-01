@@ -6,6 +6,8 @@ use App\Models\Alumno;
 use App\Models\Grupo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class GrupoController extends Controller
@@ -44,8 +46,11 @@ class GrupoController extends Controller
         $search = $request->string('search')->trim()->toString();
         $inscritos = $grupo->alumnos()->pluck('numero_control');
         $alumnos = Alumno::query()
-            ->when($search, fn ($query) => $query->where('numero_control', 'like', "%{$search}%")
-                ->orWhere('nombre_completo', 'like', "%{$search}%"))
+            ->where('user_id', Auth::id())
+            ->when($search, fn ($query) => $query->where(function ($query) use ($search) {
+                $query->where('numero_control', 'like', "%{$search}%")
+                    ->orWhere('nombre_completo', 'like', "%{$search}%");
+            }))
             ->whereNotIn('numero_control', $inscritos)->orderBy('nombre_completo')
             ->paginate(15)->withQueryString();
 
@@ -57,7 +62,10 @@ class GrupoController extends Controller
         $grupo = $this->ownedGroup($request, $grupo);
         $validated = $request->validate([
             'alumnos' => ['array'],
-            'alumnos.*' => ['string', 'exists:alumnos,numero_control'],
+            'alumnos.*' => [
+                'string',
+                Rule::exists('alumnos', 'numero_control')->where('user_id', Auth::id()),
+            ],
         ]);
         $grupo->alumnos()->syncWithoutDetaching($validated['alumnos'] ?? []);
 
