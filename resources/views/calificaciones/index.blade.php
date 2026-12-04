@@ -39,10 +39,10 @@
                                                 step="0.01"
                                                 min="0"
                                                 max="{{ $actividad->valor_maximo }}"
-                                                name="calificaciones[{{ $alumno->numero_control }}]"
-                                                value="{{ old('calificaciones.' . $alumno->numero_control, $calificacionesExistentes[$alumno->numero_control] ?? '') }}"
+                                                name="calificaciones[{{ $alumno->id }}]"
+                                                value="{{ old('calificaciones.' . $alumno->id, $calificacionesExistentes[$alumno->id] ?? '') }}"
                                             />
-                                            @if (isset($calificacionesExistentes[$alumno->numero_control]))
+                                            @if (isset($calificacionesExistentes[$alumno->id]))
                                                 <span class="font-bold text-emerald-600" aria-label="Calificación guardada">✓</span>
                                             @endif
                                         </div>

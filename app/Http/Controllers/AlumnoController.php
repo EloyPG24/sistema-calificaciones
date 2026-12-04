@@ -6,6 +6,7 @@ use App\Models\Alumno;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AlumnoController extends Controller
@@ -32,7 +33,12 @@ class AlumnoController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'numero_control' => ['required', 'string', 'max:255', 'unique:alumnos,numero_control'],
+            'numero_control' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('alumnos', 'numero_control')->where('user_id', Auth::id()),
+            ],
             'nombre_completo' => ['required', 'string', 'max:255'],
             'carrera' => ['required', 'string', 'max:255'],
         ]);
@@ -53,7 +59,14 @@ class AlumnoController extends Controller
         $this->ensureOwnedAlumno($alumno);
 
         $validated = $request->validate([
-            'numero_control' => ['required', 'string', 'max:255', 'unique:alumnos,numero_control,'.$alumno->getKey().',numero_control'],
+            'numero_control' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('alumnos', 'numero_control')
+                    ->ignore($alumno->getKey())
+                    ->where('user_id', Auth::id()),
+            ],
             'nombre_completo' => ['required', 'string', 'max:255'],
             'carrera' => ['required', 'string', 'max:255'],
         ]);

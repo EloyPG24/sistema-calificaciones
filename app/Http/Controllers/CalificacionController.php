@@ -31,7 +31,7 @@ class CalificacionController extends Controller
         ]);
         $validator->after(function ($validator) use ($request, $grupo) {
             $inscritos = $grupo->alumnos()
-                ->pluck('alumnos.numero_control')
+                ->pluck('alumnos.id')
                 ->map(fn ($numeroControl) => (string) $numeroControl)
                 ->all();
 
@@ -45,7 +45,7 @@ class CalificacionController extends Controller
 
         foreach ($validated['calificaciones'] ?? [] as $alumnoId => $points) {
             Ponderacion::updateOrCreate(
-                ['actividad_id' => $actividad->id, 'alumno_id' => (string) $alumnoId],
+                ['actividad_id' => $actividad->id, 'alumno_id' => (int) $alumnoId],
                 ['puntos_obtenidos' => $points === '' ? null : $points],
             );
         }

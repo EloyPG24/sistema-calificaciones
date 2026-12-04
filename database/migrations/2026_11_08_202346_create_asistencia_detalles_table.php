@@ -14,9 +14,7 @@ return new class extends Migration
         Schema::create('asistencia_detalles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('clase_id')->constrained('clases')->cascadeOnDelete();
-            $table->string('alumno_id');
-            $table->foreign('alumno_id')
-                ->references('numero_control')
+            $table->foreignId('alumno_id')
                 ->on('alumnos')
                 ->cascadeOnDelete();
             $table->boolean('asistio')->default(false);

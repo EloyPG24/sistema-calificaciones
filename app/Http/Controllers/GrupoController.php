@@ -44,14 +44,14 @@ class GrupoController extends Controller
     {
         $grupo = $this->ownedGroup($request, $grupo);
         $search = $request->string('search')->trim()->toString();
-        $inscritos = $grupo->alumnos()->pluck('numero_control');
+        $inscritos = $grupo->alumnos()->pluck('alumnos.id');
         $alumnos = Alumno::query()
             ->where('user_id', Auth::id())
             ->when($search, fn ($query) => $query->where(function ($query) use ($search) {
                 $query->where('numero_control', 'like', "%{$search}%")
                     ->orWhere('nombre_completo', 'like', "%{$search}%");
             }))
-            ->whereNotIn('numero_control', $inscritos)->orderBy('nombre_completo')
+            ->whereNotIn('id', $inscritos)->orderBy('nombre_completo')
             ->paginate(15)->withQueryString();
 
         return view('grupos.inscribir', compact('grupo', 'alumnos', 'search'));
@@ -63,8 +63,8 @@ class GrupoController extends Controller
         $validated = $request->validate([
             'alumnos' => ['array'],
             'alumnos.*' => [
-                'string',
-                Rule::exists('alumnos', 'numero_control')->where('user_id', Auth::id()),
+                'integer',
+                Rule::exists('alumnos', 'id')->where('user_id', Auth::id()),
             ],
         ]);
         $grupo->alumnos()->syncWithoutDetaching($validated['alumnos'] ?? []);

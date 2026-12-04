@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('alumnos', function (Blueprint $table) {
-            $table->string('numero_control')->primary();
+            $table->id();
+            $table->string('numero_control');
             $table->string('nombre_completo');
             $table->string('carrera');
             $table->timestamps();

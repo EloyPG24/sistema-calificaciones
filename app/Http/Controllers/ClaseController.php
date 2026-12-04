@@ -48,7 +48,7 @@ class ClaseController extends Controller
     {
         $this->ownedClase($request, $grupo, $tema, $clase);
         $validated = $request->validate(['asistencias' => ['array'], 'asistencias.*' => ['boolean']]);
-        $inscritos = $grupo->alumnos()->pluck('numero_control');
+        $inscritos = $grupo->alumnos()->pluck('alumnos.id');
         foreach ($inscritos as $alumnoId) {
             Asistencia::updateOrCreate(
                 ['clase_id' => $clase->id, 'alumno_id' => $alumnoId],

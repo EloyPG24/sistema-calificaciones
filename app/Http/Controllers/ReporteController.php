@@ -18,12 +18,12 @@ class ReporteController extends Controller
             $unidades = [];
             foreach ($grupo->temas as $tema) {
                 $clases = $tema->clases;
-                $asistencias = $clases->sum(fn ($clase) => $clase->asistencias->where('alumno_id', $alumno->numero_control)->where('asistio', true)->count());
+                $asistencias = $clases->sum(fn ($clase) => $clase->asistencias->where('alumno_id', $alumno->id)->where('asistio', true)->count());
                 $asistencia = $clases->count() ? ($asistencias / $clases->count()) * $tema->porcentaje_asistencia : 0;
                 $tareas = $tema->actividades->where('tipo_actividad', '!=', 'Examen');
                 $examenes = $tema->actividades->where('tipo_actividad', 'Examen');
-                $actividades = $this->weightedComponent($tareas, $alumno->numero_control, $tema->porcentaje_actividades);
-                $examen = $this->weightedComponent($examenes, $alumno->numero_control, $tema->porcentaje_examen);
+                $actividades = $this->weightedComponent($tareas, $alumno->id, $tema->porcentaje_actividades);
+                $examen = $this->weightedComponent($examenes, $alumno->id, $tema->porcentaje_examen);
                 $unidades[] = [
                     'tema' => $tema,
                     'asistencia' => round($asistencia, 2),
@@ -39,7 +39,7 @@ class ReporteController extends Controller
         return view('reportes.index', compact('grupo', 'reportes'));
     }
 
-    private function weightedComponent($activities, string $alumnoId, int $percentage): float
+    private function weightedComponent($activities, int $alumnoId, int $percentage): float
     {
         $possible = $activities->sum(fn ($activity) => (float) $activity->valor_maximo);
         $obtained = $activities->sum(fn ($activity) => (float) ($activity->ponderaciones->firstWhere('alumno_id', $alumnoId)?->puntos_obtenidos ?? 0));

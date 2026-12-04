@@ -23,14 +23,14 @@ class CalificacionTest extends TestCase
         $this->actingAs($user)
             ->from($indexUrl)
             ->post(route('grupos.temas.actividades.calificaciones.store', [$grupo, $tema, $actividad]), [
-                'calificaciones' => [$alumno->numero_control => '8.50'],
+                'calificaciones' => [$alumno->id => '8.50'],
             ])
             ->assertRedirect($indexUrl)
             ->assertSessionHas('success', 'Guardado');
 
         $this->assertDatabaseHas('ponderacion_actividades', [
             'actividad_id' => $actividad->id,
-            'alumno_id' => $alumno->numero_control,
+            'alumno_id' => $alumno->id,
             'puntos_obtenidos' => '8.50',
         ]);
 
@@ -53,10 +53,10 @@ class CalificacionTest extends TestCase
         $this->actingAs($user)
             ->from($indexUrl)
             ->post(route('grupos.temas.actividades.calificaciones.store', [$grupo, $tema, $actividad]), [
-                'calificaciones' => [$alumno->numero_control => '10.01'],
+                'calificaciones' => [$alumno->id => '10.01'],
             ])
             ->assertRedirect($indexUrl)
-            ->assertSessionHasErrors("calificaciones.{$alumno->numero_control}");
+            ->assertSessionHasErrors("calificaciones.{$alumno->id}");
 
         $this->actingAs($user)
             ->get($indexUrl)
@@ -65,7 +65,7 @@ class CalificacionTest extends TestCase
 
         $this->assertDatabaseMissing('ponderacion_actividades', [
             'actividad_id' => $actividad->id,
-            'alumno_id' => $alumno->numero_control,
+            'alumno_id' => $alumno->id,
         ]);
     }
 
@@ -74,7 +74,7 @@ class CalificacionTest extends TestCase
         ['user' => $user, 'grupo' => $grupo, 'tema' => $tema, 'actividad' => $actividad, 'alumno' => $alumno] = $this->createCalificacionContext();
         Ponderacion::create([
             'actividad_id' => $actividad->id,
-            'alumno_id' => $alumno->numero_control,
+            'alumno_id' => $alumno->id,
             'puntos_obtenidos' => null,
         ]);
         $indexUrl = route('grupos.temas.actividades.index', [$grupo, $tema]);
@@ -85,7 +85,7 @@ class CalificacionTest extends TestCase
             ->assertDontSee('title="Actividad calificada"', false);
 
         Ponderacion::where('actividad_id', $actividad->id)
-            ->where('alumno_id', $alumno->numero_control)
+            ->where('alumno_id', $alumno->id)
             ->update(['puntos_obtenidos' => '5.00']);
 
         $this->actingAs($user)
@@ -106,11 +106,12 @@ class CalificacionTest extends TestCase
             'valor_maximo' => 10,
         ]);
         $alumno = Alumno::create([
+            'user_id' => $user->id,
             'numero_control' => '1001',
             'nombre_completo' => 'Alumno de prueba',
             'carrera' => 'Ingeniería',
         ]);
-        $grupo->alumnos()->attach($alumno->numero_control);
+        $grupo->alumnos()->attach($alumno->id);
 
         return compact('user', 'grupo', 'tema', 'actividad', 'alumno');
     }

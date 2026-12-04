@@ -21,7 +21,7 @@ class Grupo extends Model
 
     public function alumnos(): BelongsToMany
     {
-        return $this->belongsToMany(Alumno::class, 'alumno_grupo', 'grupo_id', 'alumno_numero_control', 'id', 'numero_control');
+        return $this->belongsToMany(Alumno::class, 'alumno_grupo');
     }
 
     public function temas(): HasMany

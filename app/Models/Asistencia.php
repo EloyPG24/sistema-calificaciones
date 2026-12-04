@@ -26,6 +26,6 @@ class Asistencia extends Model
 
     public function alumno(): BelongsTo
     {
-        return $this->belongsTo(Alumno::class, 'alumno_id', 'numero_control');
+        return $this->belongsTo(Alumno::class);
     }
 }

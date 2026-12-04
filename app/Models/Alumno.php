@@ -9,12 +9,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Alumno extends Model
 {
-    protected $primaryKey = 'numero_control';
-
-    public $incrementing = false;
-
-    protected $keyType = 'string';
-
     protected $fillable = [
         'user_id',
         'numero_control',
@@ -29,16 +23,16 @@ class Alumno extends Model
 
     public function grupos(): BelongsToMany
     {
-        return $this->belongsToMany(Grupo::class, 'alumno_grupo', 'alumno_numero_control', 'grupo_id', 'numero_control', 'id');
+        return $this->belongsToMany(Grupo::class, 'alumno_grupo', 'alumno_id', 'grupo_id');
     }
 
     public function asistencias(): HasMany
     {
-        return $this->hasMany(Asistencia::class, 'alumno_id', 'numero_control');
+        return $this->hasMany(Asistencia::class);
     }
 
     public function ponderaciones(): HasMany
     {
-        return $this->hasMany(Ponderacion::class, 'alumno_id', 'numero_control');
+        return $this->hasMany(Ponderacion::class);
     }
 }

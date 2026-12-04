@@ -53,6 +53,60 @@ class AlumnoOwnershipTest extends TestCase
         ]);
     }
 
+    public function test_numero_control_is_unique_only_within_each_users_catalog(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $thirdUser = User::factory()->create();
+        $alumno = Alumno::create([
+            'user_id' => $user->id,
+            'numero_control' => '1001',
+            'nombre_completo' => 'Estudiante propio',
+            'carrera' => 'Ingeniería',
+        ]);
+        Alumno::create([
+            'user_id' => $otherUser->id,
+            'numero_control' => '1001',
+            'nombre_completo' => 'Estudiante de otro docente',
+            'carrera' => 'Ingeniería',
+        ]);
+        $this->actingAs($thirdUser)
+            ->post(route('alumnos.store'), [
+                'numero_control' => '1001',
+                'nombre_completo' => 'Estudiante nuevo de otro docente',
+                'carrera' => 'Ingeniería',
+            ])
+            ->assertRedirect(route('alumnos.index'));
+        $alumnoDuplicado = Alumno::create([
+            'user_id' => $user->id,
+            'numero_control' => '1002',
+            'nombre_completo' => 'Otro estudiante propio',
+            'carrera' => 'Ingeniería',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('alumnos.store'), [
+                'numero_control' => '1001',
+                'nombre_completo' => 'Duplicado',
+                'carrera' => 'Ingeniería',
+            ])
+            ->assertSessionHasErrors('numero_control');
+
+        $this->put(route('alumnos.update', $alumno), [
+            'numero_control' => '1001',
+            'nombre_completo' => 'Estudiante propio',
+            'carrera' => 'Ingeniería',
+        ])->assertRedirect(route('alumnos.index'));
+
+        $this->put(route('alumnos.update', $alumnoDuplicado), [
+            'numero_control' => '1001',
+            'nombre_completo' => 'Otro estudiante propio',
+            'carrera' => 'Ingeniería',
+        ])->assertSessionHasErrors('numero_control');
+
+        $this->assertDatabaseCount('alumnos', 4);
+    }
+
     public function test_students_owned_by_another_user_cannot_be_edited_updated_or_deleted(): void
     {
         $user = User::factory()->create();
@@ -109,24 +163,24 @@ class AlumnoOwnershipTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('grupos.inscribir.store', $grupo), [
-                'alumnos' => [$ownedAlumno->numero_control],
+                'alumnos' => [$ownedAlumno->id],
             ])
             ->assertRedirect(route('grupos.show', $grupo));
 
         $this->assertDatabaseHas('alumno_grupo', [
             'grupo_id' => $grupo->id,
-            'alumno_numero_control' => $ownedAlumno->numero_control,
+            'alumno_id' => $ownedAlumno->id,
         ]);
 
         $this->actingAs($user)
             ->post(route('grupos.inscribir.store', $grupo), [
-                'alumnos' => [$otherAlumno->numero_control],
+                'alumnos' => [$otherAlumno->id],
             ])
             ->assertSessionHasErrors('alumnos.0');
 
         $this->assertDatabaseMissing('alumno_grupo', [
             'grupo_id' => $grupo->id,
-            'alumno_numero_control' => $otherAlumno->numero_control,
+            'alumno_id' => $otherAlumno->id,
         ]);
     }
 }

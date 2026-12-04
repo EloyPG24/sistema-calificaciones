@@ -13,12 +13,10 @@ return new class extends Migration
     {
         Schema::create('alumno_grupo', function (Blueprint $table) {
             $table->foreignId('grupo_id')->constrained('grupos')->cascadeOnDelete();
-            $table->string('alumno_numero_control');
-            $table->foreign('alumno_numero_control')
-                ->references('numero_control')
+            $table->foreignId('alumno_id')
                 ->on('alumnos')
                 ->cascadeOnDelete();
-            $table->unique(['grupo_id', 'alumno_numero_control']);
+            $table->unique(['grupo_id', 'alumno_id']);
         });
     }
 

@@ -14,9 +14,7 @@ return new class extends Migration
         Schema::create('ponderacion_actividades', function (Blueprint $table) {
             $table->id();
             $table->foreignId('actividad_id')->constrained('actividades')->cascadeOnDelete();
-            $table->string('alumno_id');
-            $table->foreign('alumno_id')
-                ->references('numero_control')
+            $table->foreignId('alumno_id')
                 ->on('alumnos')
                 ->cascadeOnDelete();
             $table->decimal('puntos_obtenidos', 8, 2)->nullable();

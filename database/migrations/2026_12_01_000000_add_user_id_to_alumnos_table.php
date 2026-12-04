@@ -19,11 +19,16 @@ return new class extends Migration
         if ($userId !== null) {
             DB::table('alumnos')->whereNull('user_id')->update(['user_id' => $userId]);
         }
+
+        Schema::table('alumnos', function (Blueprint $table) {
+            $table->unique(['user_id', 'numero_control']);
+        });
     }
 
     public function down(): void
     {
         Schema::table('alumnos', function (Blueprint $table) {
+            $table->dropUnique(['user_id', 'numero_control']);
             $table->dropConstrainedForeignId('user_id');
         });
     }
